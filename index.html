@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Quote + Color Changer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #fbecfb33, #a945f5);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.5s ease;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+    blockquote {
+      font-size: 1.2rem;
+      font-style: italic;
+      color: #333;
+      margin-top: 20px;
+    }
+    p {
+      color: #666;
+      margin-top: 8px;
+    }
+    .buttons {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    button {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 20px;
+      background: #0ea5e9;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background: #0284c7;
+    }
+    .hidden {
+      display: none;
+    }
+    #favoritesSection {
+      margin-top: 20px;
+      text-align: left;
+    }
+    #favList {
+      list-style: none;
+      margin-top: 10px;
+    }
+    #favList li {
+      background: #f9fafb;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    #favList button {
+      padding: 5px 10px;
+      background: #f43f5e;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✨ Random Quote + Color Changer</h1>
+      <p>   Rahul Kumar</p>
+      
+    </header>
+
+    <main>
+      <blockquote id="quote">“Simplicity is the ultimate sophistication.”</blockquote>
+      <p id="author">— Leonardo da Vinci</p>
+
+      <div class="buttons">
+        <button id="newQuote">🔁 New Quote</button>
+        <button id="saveFav">⭐ Save Favorite</button>
+        <button id="toggleFav">Show Favorites</button>
+        <button id="changeColor">🎨 Change Color</button>
+      </div>
+
+      <section id="favoritesSection" class="hidden">
+        <h2>Saved Favorites</h2>
+        <ul id="favList"></ul>
+      </section>
+    </main>
+
+    <footer>
+      <small>Made with 💙 Rahul Kumar</small>
+      <!-- using HTML, CSS & JavaScript -->
+    </footer>
+  </div>
+
+  <script>
+    const quotes = [
+      { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+      { text: "Code is like humor. When you have to explain it, it’s bad.", author: "Cory House" },
+      { text: "Fix the cause, not the symptom.", author: "Steve Maguire" },
+      { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+      { text: "Experience is the name everyone gives to their mistakes.", author: "Oscar Wilde" },
+      { text: "It’s not a bug — it’s an undocumented feature.", author: "Anonymous" },
+    ];
+
+    const palette = ["#0ea5e9", "#34d399", "#f97316", "#ef4444", "#7c3aed", "#f59e0b", "#10b981"];
+
+    const quoteEl = document.getElementById("quote");
+    const authorEl = document.getElementById("author");
+    const newQuoteBtn = document.getElementById("newQuote");
+    const saveFavBtn = document.getElementById("saveFav");
+    const toggleFavBtn = document.getElementById("toggleFav");
+    const changeColorBtn = document.getElementById("changeColor");
+    const favSection = document.getElementById("favoritesSection");
+    const favList = document.getElementById("favList");
+
+    let favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function showRandomQuote() {
+      const q = randomItem(quotes);
+      quoteEl.textContent = `“${q.text}”`;
+      authorEl.textContent = `— ${q.author}`;
+    }
+
+    function changeBackgroundColor() {
+      const color = randomItem(palette);
+      document.body.style.background = `linear-gradient(135deg, ${color}33, ${color})`;
+    }
+
+    function saveFavorite() {
+      const text = quoteEl.textContent.replace(/“|”/g, "");
+      const author = authorEl.textContent.replace("— ", "");
+      const exists = favorites.some(f => f.text === text && f.author === author);
+      if (!exists) {
+        favorites.unshift({ text, author });
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+        renderFavorites();
+      }
+    }
+
+    function renderFavorites() {
+      favList.innerHTML = "";
+      favorites.forEach((f, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div>
+            <div>“${f.text}”</div>
+            <div style="font-size:12px;color:#666;">— ${f.author}</div>
+          </div>
+          <div>
+            <button onclick="useFavorite(${index})">Use</button>
+            <button onclick="removeFavorite(${index})">Remove</button>
+          </div>
+        `;
+        favList.appendChild(li);
+      });
+    }
+
+    function useFavorite(index) {
+      const f = favorites[index];
+      quoteEl.textContent = `“${f.text}”`;
+      authorEl.textContent = `— ${f.author}`;
+    }
+
+    function removeFavorite(index) {
+      favorites.splice(index, 1);
+      localStorage.setItem("favorites", JSON.stringify(favorites));
+      renderFavorites();
+    }
+
+    toggleFavBtn.addEventListener("click", () => {
+      favSection.classList.toggle("hidden");
+      toggleFavBtn.textContent = favSection.classList.contains("hidden")
+        ? "Show Favorites"
+        : "Hide Favorites";
+    });
+
+    newQuoteBtn.addEventListener("click", showRandomQuote);
+    changeColorBtn.addEventListener("click", changeBackgroundColor);
+    saveFavBtn.addEventListener("click", saveFavorite);
+
+    // Initial setup
+    renderFavorites();
+  </script>
+</body>
+</html>
